@@ -83,7 +83,7 @@ export default function App(){
  async function saveKidsEpisode(){
    if(!kidsPack.trim()||!session?.user)return
    const title=kidsTopic.trim()||'CJS Kids learning episode'
-   const {data,error}=await supabase.from('cjs_social_content').insert({title,content_type:'Kids educational Short',status:'Idea',channel:'CjsMedia Hub · Kids',brief:kidsPack,scheduled_for:null}).select().single()
+   const {data,error}=await supabase.from('cjs_social_content').insert({title,content_type:'Kids educational Short',status:'Idea',channel:'Yawatoto',brief:kidsPack,scheduled_for:null}).select().single()
    if(error){setNotice('Could not save kids episode: '+error.message);return}
    setDrafts(current=>[{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief},...current])
    setNotice('Kids episode saved to your content library.')
@@ -190,7 +190,7 @@ function makeKidsPack(topic:string){
  '32–42s | Celebrate the lesson; recap the key idea and show CJS Kids Studio branding.'
  ]
  return [
- 'CJS KIDS STUDIO — ORIGINAL EPISODE PLAN',
+ 'YAWATOTO — ORIGINAL KIDS EPISODE PLAN',
  'EPISODE: '+clean,
  'AUDIENCE: Children aged 3–8 · English · gentle, encouraging delivery',
  'FORMAT: Vertical YouTube Short · approximately 35–45 seconds',
@@ -205,8 +205,8 @@ function makeKidsPack(topic:string){
  'Use a warm, calm narrator. Keep music soft beneath speech. Use only original audio or tracks/sounds whose licence allows this use. Never use a recognisable copyrighted song without permission.',
  '',
  'YOUTUBE PACKAGING',
- 'TITLE: '+clean+' | Fun Learning for Kids | CJS Kids Studio',
- 'DESCRIPTION: Join our friendly animal friends for a simple, positive learning adventure. Original educational content presented by Chris Junior Odinde.',
+ 'TITLE: '+clean+' | Fun Learning for Kids | Yawatoto',
+ 'DESCRIPTION: Join our friendly animal friends for a simple, positive learning adventure on Yawatoto — fun, safe and original learning content for children.',
  'HASHTAGS: #KidsLearning #EarlyLearning #EducationalShorts #CjsKidsStudio',
  'AUDIENCE: Set the correct Made for Kids designation when the video is directed to children. Do not collect comments asking children to share personal details.',
  '',
