@@ -99,7 +99,7 @@ export default function App(){
  }
  function downloadDraft(draft:any){
    const safe=(draft.title||'content').normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'content'
-   const text=[draft.title||'Untitled content','CHANNEL: '+(draft.channel||'Unassigned'),'FORMAT: '+(draft.type||'Content brief'),'STATUS: '+(draft.status||'Idea'),'','PRODUCTION SCRIPT / BRIEF','',draft.brief||'No script text was saved for this item.'].join('\\n')
+   const text=[draft.title||'Untitled content','CHANNEL: '+(draft.channel||'Unassigned'),'FORMAT: '+(draft.type||'Content brief'),'STATUS: '+(draft.status||'Idea'),'','PRODUCTION SCRIPT / BRIEF','',draft.brief||'No script text was saved for this item.'].join('\n')
    downloadText(safe+'.txt',text)
    setNotice('Downloaded '+(draft.title||'content')+' as a text file.')
  }
