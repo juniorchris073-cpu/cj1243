@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Activity, BarChart3, Bell, CalendarDays, CheckCircle2, ChevronDown, CircleHelp, Clapperboard, Clock3, CloudDownload, FileVideo2, FolderOpen, Home, Instagram, LayoutDashboard, Link2, Menu, MessageCircle, MoreHorizontal, Play, Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, Video, WandSparkles, Youtube, Zap } from 'lucide-react'
+import { Activity, BarChart3, Bell, CalendarDays, CheckCircle2, ChevronDown, CircleHelp, Clapperboard, Clock3, CloudDownload, FileVideo2, FolderOpen, Home, Camera, LayoutDashboard, Link2, Menu, MessageCircle, MoreHorizontal, Play, Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, Video, WandSparkles, Zap } from 'lucide-react'
 
 type Tab = 'Overview' | 'AI Studio' | 'Content Library' | 'Calendar' | 'Publishing' | 'Analytics' | 'Connections' | 'Settings'
 const nav: {name:Tab; icon:any}[] = [
@@ -11,9 +11,9 @@ const initialDrafts = [
   {title:'The latest global sports headlines',type:'News roundup',status:'Ready for review',channel:'Facebook',date:'Jan 2'}
 ]
 const platforms = [
-  {name:'YouTube',desc:'Shorts and long-form videos',icon:Youtube,color:'red'},
+  {name:'YouTube',desc:'Shorts and long-form videos',icon:Play,color:'red'},
   {name:'Facebook',desc:'Reels, videos and posts',icon:MessageCircle,color:'blue'},
-  {name:'Instagram',desc:'Reels, stories and posts',icon:Instagram,color:'pink'},
+  {name:'Instagram',desc:'Reels, stories and posts',icon:Camera,color:'pink'},
   {name:'TikTok',desc:'Vertical short-form videos',icon:Video,color:'dark'}
 ]
 export default function App(){
