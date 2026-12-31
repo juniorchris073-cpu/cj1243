@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './lib/supabase'
 import { Activity, BarChart3, Bell, CalendarDays, CheckCircle2, ChevronDown, CircleHelp, Clapperboard, Clock3, CloudDownload, FileVideo2, FolderOpen, Home, Camera, LayoutDashboard, Link2, Menu, MessageCircle, MoreHorizontal, Play, Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, Video, WandSparkles, Zap, Trash2, Check, RotateCcw } from 'lucide-react'
 
-type Tab = 'Overview' | 'AI Studio' | 'Content Library' | 'Calendar' | 'Publishing' | 'Analytics' | 'Connections' | 'Settings'
+type Tab = 'Overview' | 'AI Studio' | 'Kids Studio' | 'Content Library' | 'Calendar' | 'Publishing' | 'Analytics' | 'Connections' | 'Settings'
 const nav: {name:Tab; icon:any}[] = [
-  {name:'Overview',icon:LayoutDashboard},{name:'AI Studio',icon:WandSparkles},{name:'Content Library',icon:FolderOpen},{name:'Calendar',icon:CalendarDays},{name:'Publishing',icon:Send},{name:'Analytics',icon:BarChart3},{name:'Connections',icon:Link2},{name:'Settings',icon:Settings}
+  {name:'Overview',icon:LayoutDashboard},{name:'AI Studio',icon:WandSparkles},{name:'Kids Studio',icon:Sparkles},{name:'Content Library',icon:FolderOpen},{name:'Calendar',icon:CalendarDays},{name:'Publishing',icon:Send},{name:'Analytics',icon:BarChart3},{name:'Connections',icon:Link2},{name:'Settings',icon:Settings}
 ]
 const initialDrafts = [
   {title:'African football: the story everyone is talking about',type:'Short video',status:'Idea',channel:'YouTube',date:'Today'},
@@ -28,6 +28,8 @@ export default function App(){
  const [authSending,setAuthSending]=useState(false)
  const [prompt,setPrompt]=useState('')
  const [generatedPack,setGeneratedPack]=useState('')
+ const [kidsTopic,setKidsTopic]=useState('ABC Animal Adventure')
+ const [kidsPack,setKidsPack]=useState('')
  const [contentFormat,setContentFormat]=useState('Short video')
  const [targetPlatforms,setTargetPlatforms]=useState('YouTube, TikTok, Instagram, Facebook')
  const [scheduleAt,setScheduleAt]=useState('')
@@ -78,6 +80,15 @@ export default function App(){
    setDrafts([{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief,scheduledFor:data.scheduled_for},...drafts])
    setPrompt('');setGeneratedPack('');setScheduleAt('');setShowComposer(false);setTab('Content Library');setNotice('Your content package is saved securely in your cloud library.')
  }
+ async function saveKidsEpisode(){
+   if(!kidsPack.trim()||!session?.user)return
+   const title=kidsTopic.trim()||'CJS Kids learning episode'
+   const {data,error}=await supabase.from('cjs_social_content').insert({title,content_type:'Kids educational Short',status:'Idea',channel:'CjsMedia Hub · Kids',brief:kidsPack,scheduled_for:null}).select().single()
+   if(error){setNotice('Could not save kids episode: '+error.message);return}
+   setDrafts(current=>[{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief},...current])
+   setNotice('Kids episode saved to your content library.')
+   setTab('Content Library')
+ }
  async function updateDraftStatus(draft:any,status:string){
    if(!draft.id)return
    setBusyId(draft.id)
@@ -122,6 +133,7 @@ export default function App(){
       <section className="platform-strip"><div><h3>Your social channels</h3><p>Connect once, manage from here.</p></div><div className="platform-logos">{platforms.map(p=><button key={p.name} className="platform-chip" onClick={()=>{setTab('Connections');connect(p.name)}}><p.icon size={17}/><span>{p.name}</span><i className={connected.includes(p.name)?'connected-dot':'pending-dot'}/></button>)}</div></section>
     </>}
     {tab==='AI Studio'&&<section className="panel workspace-panel"><div className="section-icon"><WandSparkles/></div><h2>Content production studio</h2><p className="muted">Build a complete first-draft content package from one topic. This starter builder works without a paid API; verify live facts and add your own voice before publishing.</p><div className="composer-box"><label>What topic should we create content about?</label><textarea value={prompt} onChange={e=>{setPrompt(e.target.value);setGeneratedPack('')}} placeholder="e.g. Explain why African football academies matter to the future of the game..." /><div className="studio-options"><div><label htmlFor="content-format">Content format</label><select id="content-format" value={contentFormat} onChange={e=>setContentFormat(e.target.value)}><option>Short video</option><option>Long video</option><option>Instagram/Facebook post</option><option>Carousel</option></select></div><div><label htmlFor="content-platforms">Prepare for</label><select id="content-platforms" value={targetPlatforms} onChange={e=>setTargetPlatforms(e.target.value)}><option>YouTube, TikTok, Instagram, Facebook</option><option>YouTube Shorts</option><option>TikTok</option><option>Instagram Reels</option><option>Facebook Reels</option><option>YouTube long-form</option></select></div></div><div className="composer-foot"><span><Sparkles size={14}/> English · Africa + international audience</span><button className="btn primary" onClick={()=>setGeneratedPack(makeContentPack(prompt,contentFormat,targetPlatforms))} disabled={!prompt.trim()}><WandSparkles size={16}/> Build content package</button></div></div>{generatedPack&&<div className="generated-pack"><div className="pack-head"><div><span className="eyebrow">YOUR FIRST-DRAFT CONTENT PACKAGE</span><h3>Ready to review and refine</h3></div><button className="btn secondary small-btn" onClick={()=>navigator.clipboard?.writeText(generatedPack).then(()=>setNotice('Content package copied.')).catch(()=>setNotice('Copy was unavailable in this browser.'))}>Copy package</button></div><pre>{generatedPack}</pre><div className="schedule-field"><label htmlFor="studio-schedule">Schedule reminder (optional)</label><input id="studio-schedule" type="datetime-local" min={new Date().toISOString().slice(0,16)} value={scheduleAt} onChange={e=>setScheduleAt(e.target.value)}/></div><div className="composer-foot"><span>Review facts, add footage and record narration in your own voice.</span><button className="btn primary" onClick={createDraft}><Plus size={16}/> Save package to library</button></div></div>}<div className="feature-row"><Feature icon={Search} title="Research checklist" text="Verify names, dates, statistics and sources"/><Feature icon={Clapperboard} title="Production plan" text="Scene-by-scene visual direction"/><Feature icon={CloudDownload} title="Publishing kit" text="Captions, titles and hashtags"/></div><div className="integration-note"><ShieldCheck size={18}/><span><b>Transparent free-first setup.</b> This built-in starter builder does not call a paid AI service and does not invent live news. Full AI writing, video generation and direct social publishing still require separately connected services and permissions.</span></div></section>}
+    {tab==='Kids Studio'&&<section className="panel workspace-panel kids-studio"><div className="section-icon"><Sparkles/></div><div className="eyebrow">CJS KIDS STUDIO · FREE-FIRST WORKFLOW</div><h2>Make learning feel like an adventure.</h2><p className="muted">Create original, age-appropriate cartoon scripts and production plans for children aged 3–8. This builder is a free template tool: it does not consume AI credits or generate a finished animation by itself.</p><div className="kids-banner"><div><span>FIRST SERIES</span><b>Little Learners, Big Adventures</b><small>ABC · Numbers · Nature · Kindness · Science</small></div><div className="kids-emoji">🦁 🐘 🦒</div></div><div className="composer-box"><label htmlFor="kids-topic">Episode topic</label><input id="kids-topic" className="kids-topic-input" value={kidsTopic} onChange={e=>{setKidsTopic(e.target.value);setKidsPack('')}} placeholder="e.g. ABC Animal Adventure"/><div className="studio-options"><div><label>Audience age</label><select defaultValue="3–8 years"><option>3–5 years</option><option>3–8 years</option><option>6–8 years</option></select></div><div><label>Video format</label><select defaultValue="YouTube Shorts"><option>YouTube Shorts</option><option>1–3 minute episode</option><option>5 minute lesson</option></select></div></div><div className="composer-foot"><span><Sparkles size={14}/> Original characters · Simple English · Gentle pacing</span><button className="btn primary" disabled={!kidsTopic.trim()} onClick={()=>setKidsPack(makeKidsPack(kidsTopic))}><WandSparkles size={16}/> Create episode plan</button></div></div>{kidsPack&&<div className="generated-pack"><div className="pack-head"><div><span className="eyebrow">EPISODE 01 · PRODUCTION SCRIPT</span><h3>{kidsTopic}</h3></div><button className="btn secondary small-btn" onClick={()=>navigator.clipboard?.writeText(kidsPack).then(()=>setNotice('Kids episode copied.')).catch(()=>setNotice('Copy was unavailable in this browser.'))}>Copy script</button></div><pre>{kidsPack}</pre><div className="composer-foot"><span>Save this original script as a production brief.</span><button className="btn primary" onClick={saveKidsEpisode}><Plus size={16}/> Save to content library</button></div></div>}<div className="feature-row"><Feature icon={Clapperboard} title="Free animation" text="Use Wick Editor for frame-by-frame 2D animation."/><Feature icon={CloudDownload} title="Safe media" text="Use original drawings or check each asset licence before reuse."/><Feature icon={ShieldCheck} title="Kids-safe review" text="Check age suitability, privacy and Made for Kids settings." /></div><div className="free-tools"><b>Free production resources</b><div><a href="https://www.wickeditor.com/" target="_blank" rel="noreferrer">Wick Editor</a><a href="https://pixabay.com/" target="_blank" rel="noreferrer">Pixabay media</a><a href="https://www.youtube.com/audiolibrary" target="_blank" rel="noreferrer">YouTube Audio Library</a><a href="https://www.capcut.com/tools/text-to-speech" target="_blank" rel="noreferrer">CapCut text-to-speech</a></div><small>Free access and commercial-use permissions vary by tool and individual asset. Avoid Pro-labelled voices, paid credits and unlicensed cartoon characters.</small></div><div className="integration-note"><ShieldCheck size={18}/><span><b>Child-safety publishing rule.</b> We will use original characters, no requests for children's personal information, no misleading thumbnails, and the correct Made for Kids audience setting where required. Saving a script does not publish a video.</span></div></section>}
     {tab==='Content Library'&&<section className="panel"><div className="library-toolbar"><div><h3>Content library</h3><p className="muted">Ideas, briefs and production assets.</p></div><button className="btn primary" onClick={()=>setShowComposer(true)}><Plus size={16}/> Add content</button></div><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your content..."/></div><div className="draft-list library-list">{filtered.map((d,i)=><div className="draft-row" key={d.id||d.title}><div className={'draft-thumb t'+(i%3)}><Play size={17} fill="currentColor"/></div><div className="draft-info"><b>{d.title}</b><small>{d.type} <span>·</span> {d.channel}</small></div><span className={'status '+(d.status==='Ready for review'?'ready':d.status==='Draft'?'draft':'idea')}>{d.status}</span><div className="draft-actions"><button className="mini-action" disabled={busyId===d.id} title="Move to draft" onClick={()=>updateDraftStatus(d,'Draft')}><RotateCcw size={14}/></button><button className="mini-action approve" disabled={busyId===d.id} title="Mark ready for review" onClick={()=>updateDraftStatus(d,'Ready for review')}><Check size={14}/></button><button className="mini-action danger" disabled={busyId===d.id} title="Delete content" onClick={()=>deleteDraft(d)}><Trash2 size={14}/></button></div><span className="draft-date">{d.date}</span></div>)}</div>{filtered.length===0&&<div className="empty">No matching content yet. Add your first idea to get started.</div>}</section>}
     {tab==='Calendar'&&<section className="panel workspace-panel"><div className="section-icon"><CalendarDays/></div><h2>Your publishing calendar</h2><p className="muted">Plan upcoming content here. Saved times are planning reminders; automatic publishing activates after official channel connections are configured.</p><div className="calendar-list">{drafts.filter(d=>d.scheduledFor).sort((a,b)=>new Date(a.scheduledFor).getTime()-new Date(b.scheduledFor).getTime()).map(d=><div className="calendar-entry" key={d.id}><div className="calendar-entry-date"><b>{new Date(d.scheduledFor).toLocaleDateString(undefined,{day:'2-digit',month:'short'})}</b><small>{new Date(d.scheduledFor).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</small></div><div className="calendar-entry-info"><b>{d.title}</b><small>{d.channel} · {d.status}</small></div><span className="status draft">Scheduled</span></div>)}{drafts.filter(d=>d.scheduledFor).length===0&&<div className="empty">Nothing scheduled yet. Create a content brief and choose a publishing date to see it here.</div>}</div></section>}
     {tab==='Publishing'&&<section className="panel workspace-panel"><div className="section-icon"><Send/></div><h2>Publishing control room</h2><p className="muted">Automatic publishing is designed to run after each platform's official API access is authorised and tested.</p><div className="settings-row"><div><b>Automatic publishing</b><small>Allow approved content to publish on schedule.</small></div><button className={autoMode?'toggle on':'toggle'} onClick={()=>setAutoMode(!autoMode)}><i/></button></div><div className="settings-row"><div><b>Approval before publishing</b><small>Review each finished video before it goes live.</small></div><button className={approval?'toggle on':'toggle'} onClick={()=>setApproval(!approval)}><i/></button></div><div className="integration-note"><ShieldCheck size={18}/><span>Publishing is currently inactive. These are preference controls only; no posts will be published until account integrations are completed.</span></div></section>}
@@ -133,6 +145,49 @@ export default function App(){
   </main>
   {showComposer&&<div className="modal-backdrop" onClick={()=>setShowComposer(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">NEW CONTENT</div><h2>Start with an idea</h2></div><button className="icon-btn" onClick={()=>setShowComposer(false)}>×</button></div><p className="muted">Write a topic or video idea. We'll save it as a production brief in your library.</p><textarea autoFocus value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="What do you want to create?"/><div className="schedule-field"><label htmlFor="modal-schedule">Schedule for (optional)</label><input id="modal-schedule" type="datetime-local" min={new Date().toISOString().slice(0,16)} value={scheduleAt} onChange={e=>setScheduleAt(e.target.value)}/></div><div className="modal-actions"><button className="btn secondary" onClick={()=>setShowComposer(false)}>Cancel</button><button className="btn primary" disabled={!prompt.trim()} onClick={createDraft}><Plus size={16}/> Save brief</button></div></div></div>}
  </div>
+}
+function makeKidsPack(topic:string){
+ const clean=topic.trim().replace(/[.?!]+$/,'')
+ return [
+ 'CJS KIDS STUDIO — ORIGINAL EPISODE PLAN',
+ 'EPISODE: '+clean,
+ 'AUDIENCE: Children aged 3–8 · English · gentle, encouraging delivery',
+ 'FORMAT: Vertical YouTube Short · approximately 35–45 seconds',
+ 'CHARACTER RULE: Use original friendly animal characters only. Do not imitate copyrighted cartoon franchises or use unlicensed character designs.',
+ '',
+ 'LEARNING GOAL',
+ 'Teach one simple idea at a time. Repeat key words, leave a short pause for children to answer, and celebrate effort without pressure.',
+ '',
+ 'VOICEOVER SCRIPT',
+ 'HOST: “Hello, little learners! Are you ready for an adventure? Let’s learn together!”',
+ 'SCENE 1: “Today our animal friends are exploring '+clean+'!”',
+ 'SCENE 2: “Look closely! Can you say the word with me? Well done!”',
+ 'SCENE 3: “Let’s try it one more time. Listen, look, and say it aloud!”',
+ 'SCENE 4: “Amazing learning! You did a wonderful job today.”',
+ 'CLOSE: “See you next time for another little learning adventure!”',
+ '',
+ 'VISUAL STORYBOARD',
+ '0–4s | Bright, calm title card; friendly original animal host waves hello.',
+ '4–12s | Introduce the first learning example with a large clear label and matching illustration.',
+ '12–22s | Show two more examples; animate gentle movement and highlight the key word.',
+ '22–32s | Pause-and-repeat moment: ask a simple question and leave 2 seconds for an answer.',
+ '32–42s | Celebrate the lesson; recap the key idea and show CJS Kids Studio branding.',
+ '',
+ 'ON-SCREEN TEXT',
+ 'Use large high-contrast words, one concept per screen, accurate spelling and readable captions.',
+ '',
+ 'AUDIO',
+ 'Use a warm, calm narrator. Keep music soft beneath speech. Use only original audio or tracks/sounds whose licence allows this use. Never use a recognisable copyrighted song without permission.',
+ '',
+ 'YOUTUBE PACKAGING',
+ 'TITLE: '+clean+' | Fun Learning for Kids | CJS Kids Studio',
+ 'DESCRIPTION: Join our friendly animal friends for a simple, positive learning adventure. Original educational content presented by Chris Junior Odinde.',
+ 'HASHTAGS: #KidsLearning #EarlyLearning #EducationalShorts #CjsKidsStudio',
+ 'AUDIENCE: Set the correct Made for Kids designation when the video is directed to children. Do not collect comments asking children to share personal details.',
+ '',
+ 'FINAL QUALITY CHECK',
+ 'Check educational accuracy, pronunciation, spelling, flashing effects, sound levels, age suitability, privacy and all asset licences before upload.'
+ ].join('\\n')
 }
 function makeContentPack(topic:string,format:string,platforms:string){
  const clean=topic.trim().replace(/[.?!]+$/,'')
