@@ -60,7 +60,7 @@ export default function App(){
  async function sendMagicLink(){
    if(!email.trim())return
    setAuthSending(true);setAuthMessage('')
-   const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:window.location.origin}})
+   const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://cjs-social-manager.vercel.app'}})
    setAuthSending(false)
    setAuthMessage(error?error.message:'Magic sign-in link sent. Check your email and open the link on this device.')
  }
