@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from './lib/supabase'
 import { Activity, BarChart3, Bell, CalendarDays, CheckCircle2, ChevronDown, CircleHelp, Clapperboard, Clock3, CloudDownload, FileVideo2, FolderOpen, Home, Camera, LayoutDashboard, Link2, Menu, MessageCircle, MoreHorizontal, Play, Plus, Search, Send, Settings, ShieldCheck, Sparkles, TrendingUp, Video, WandSparkles, Zap } from 'lucide-react'
 
 type Tab = 'Overview' | 'AI Studio' | 'Content Library' | 'Calendar' | 'Publishing' | 'Analytics' | 'Connections' | 'Settings'
@@ -19,7 +20,12 @@ const platforms = [
 export default function App(){
  const [tab,setTab]=useState<Tab>('Overview')
  const [mobile,setMobile]=useState(false)
- const [drafts,setDrafts]=useState(initialDrafts)
+ const [drafts,setDrafts]=useState<any[]>([])
+ const [session,setSession]=useState<any>(null)
+ const [authLoading,setAuthLoading]=useState(true)
+ const [email,setEmail]=useState('')
+ const [authMessage,setAuthMessage]=useState('')
+ const [authSending,setAuthSending]=useState(false)
  const [prompt,setPrompt]=useState('')
  const [showComposer,setShowComposer]=useState(false)
  const [notice,setNotice]=useState('')
@@ -28,9 +34,48 @@ export default function App(){
  const [query,setQuery]=useState('')
  const [connected,setConnected]=useState<string[]>([])
  const filtered=useMemo(()=>drafts.filter(d=>d.title.toLowerCase().includes(query.toLowerCase())),[drafts,query])
- function createDraft(){ if(!prompt.trim())return; setDrafts([{title:prompt.trim(),type:'AI video brief',status:'Idea',channel:'All platforms',date:'Unscheduled'},...drafts]); setPrompt('');setShowComposer(false);setTab('Content Library');setNotice('Your brief was added to the content library. AI video generation will be enabled after the production service is connected.'); }
+ useEffect(()=>{
+   let alive=true
+   supabase.auth.getSession().then(({data})=>{
+     if(!alive)return
+     setSession(data.session)
+     setAuthLoading(false)
+   })
+   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,nextSession)=>{
+     setSession(nextSession)
+     setAuthLoading(false)
+   })
+   return ()=>{alive=false;subscription.unsubscribe()}
+ },[])
+ useEffect(()=>{
+   if(!session?.user?.id)return
+   let alive=true
+   supabase.from('cjs_social_content').select('*').order('created_at',{ascending:false}).then(({data,error})=>{
+     if(!alive)return
+     if(error){setNotice('Could not load cloud drafts: '+error.message);return}
+     setDrafts((data||[]).map((row:any)=>({id:row.id,title:row.title,type:row.content_type,status:row.status,channel:row.channel,date:new Date(row.created_at).toLocaleDateString(),brief:row.brief})))
+   })
+   return ()=>{alive=false}
+ },[session?.user?.id])
+ async function sendMagicLink(){
+   if(!email.trim())return
+   setAuthSending(true);setAuthMessage('')
+   const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:window.location.origin}})
+   setAuthSending(false)
+   setAuthMessage(error?error.message:'Magic sign-in link sent. Check your email and open the link on this device.')
+ }
+ async function createDraft(){
+   if(!prompt.trim()||!session?.user)return
+   const brief=prompt.trim()
+   const {data,error}=await supabase.from('cjs_social_content').insert({title:brief,content_type:'AI video brief',status:'Idea',channel:'All platforms',brief}).select().single()
+   if(error){setNotice('Could not save your brief: '+error.message);return}
+   setDrafts([{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief},...drafts])
+   setPrompt('');setShowComposer(false);setTab('Content Library');setNotice('Your brief is saved securely in your cloud library.')
+ }
  function connect(name:string){setNotice(name+' connection setup will open after its official account authorisation is configured. No account has been connected yet.');}
  const title=tab==='Overview'?'Good morning, Chris 👋':tab
+ if(authLoading)return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">CJS</div><h1>Opening your workspace…</h1><p>Checking your secure session.</p></div></div>
+ if(!session)return <div className="auth-screen"><div className="auth-card"><div className="brand-mark">CJS</div><div className="eyebrow">CJS SOCIAL MANAGER</div><h1>Your creator workspace</h1><p>Sign in with a secure email link. No password to remember.</p><form onSubmit={e=>{e.preventDefault();sendMagicLink()}}><label htmlFor="social-email">Email address</label><input id="social-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/><button className="btn primary auth-submit" disabled={authSending}>{authSending?'Sending link…':'Email me a sign-in link'}</button></form>{authMessage&&<div className="auth-message">{authMessage}</div>}<small>Your content is private to your signed-in account.</small></div></div>
  return <div className="app-shell">
   <aside className={mobile?'sidebar open':'sidebar'}>
    <div className="brand"><div className="brand-mark">CJS</div><div><b>Cjs Social</b><small>MANAGER</small></div><button className="icon-btn mobile-close" onClick={()=>setMobile(false)}><MoreHorizontal size={19}/></button></div>
@@ -40,7 +85,7 @@ export default function App(){
    <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need a hand?</b><p>Your social command centre, all in one place.</p><button onClick={()=>setNotice('Help centre will be added in the next setup phase.')}>Explore guide <span>→</span></button></div><div className="profile"><div className="avatar">CJ</div><div><b>Chris Junior</b><small>Workspace owner</small></div><MoreHorizontal size={18}/></div></div>
   </aside>
   <main className="main">
-   <header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><div className="system-status"><i/> Workspace ready</div><button className="icon-btn" onClick={()=>setNotice('You are all caught up.')}><Bell size={18}/></button><div className="avatar small">CJ</div></div></header>
+   <header className="topbar"><button className="icon-btn mobile-menu" onClick={()=>setMobile(!mobile)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{tab}</b></div><div className="top-actions"><div className="system-status"><i/> Workspace ready</div><button className="icon-btn" onClick={()=>setNotice('You are all caught up.')}><Bell size={18}/></button><button className="btn secondary small-btn" onClick={()=>supabase.auth.signOut()}>Sign out</button><div className="avatar small">CJ</div></div></header>
    <div className="page">
     {notice&&<div className="notice"><CheckCircle2 size={17}/><span>{notice}</span><button onClick={()=>setNotice('')}>×</button></div>}
     <div className="page-head"><div><div className="eyebrow">CJS SOCIAL MANAGER <span>•</span> YOUR CREATOR HQ</div><h1>{title}</h1><p>{tab==='Overview'?'Your content operation at a glance. Plan, create and publish from one place.':'Manage your content workflow from one simple workspace.'}</p></div><div className="head-buttons"><button className="btn secondary" onClick={()=>setTab('AI Studio')}><Sparkles size={16}/> Open AI Studio</button><button className="btn primary" onClick={()=>setShowComposer(true)}><Plus size={17}/> New content</button></div></div>
