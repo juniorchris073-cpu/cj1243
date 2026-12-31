@@ -25,3 +25,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .btn.secondary:hover{border-color:#c9c1f5;background:#faf9ff;color:#624bd4}
 .notice{box-shadow:0 5px 16px rgba(43,153,119,.07)}
 @media(max-width:650px){.draft-actions{gap:3px}.mini-action{width:25px;height:25px}.draft-row{flex-wrap:wrap}.draft-info{min-width:calc(100% - 55px)}.draft-row .status{margin-left:49px}.draft-row .draft-actions{margin-left:auto}.library-toolbar{gap:10px}.library-toolbar .btn{white-space:nowrap}}
+
+
+.schedule-field{display:grid;gap:7px;margin-top:12px;max-width:320px}
+.schedule-field label{font-size:10px;font-weight:800;color:#666b85}
+.schedule-field input{height:39px;border:1px solid #e8e9f2;border-radius:9px;padding:0 10px;background:#fff;color:#4b506c;font-size:11px;outline:0}
+.schedule-field input:focus{border-color:#a89aef;box-shadow:0 0 0 3px #8c79ef18}
+.calendar-list{margin-top:18px;border-top:1px solid #f0f1f6}
+.calendar-entry{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px solid #f0f1f6}
+.calendar-entry-date{width:58px;flex:none;padding:8px 5px;text-align:center;border-radius:9px;background:#f1efff;color:#6954dc}
+.calendar-entry-date b,.calendar-entry-date small{display:block}
+.calendar-entry-date b{font-size:12px;font-weight:800}
+.calendar-entry-date small{font-size:9px;margin-top:3px;color:#8d82c8}
+.calendar-entry-info{flex:1;min-width:0}
+.calendar-entry-info b,.calendar-entry-info small{display:block}
+.calendar-entry-info b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-entry-info small{font-size:9px;color:#9da2b3;margin-top:4px}
+@media(max-width:520px){.calendar-entry{gap:8px}.calendar-entry-info b{font-size:10px}.schedule-field{max-width:none;width:100%}}
