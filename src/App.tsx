@@ -73,7 +73,7 @@ export default function App(){
    if(!prompt.trim()||!session?.user)return
    const brief=generatedPack || prompt.trim()
    const scheduledFor=scheduleAt?new Date(scheduleAt).toISOString():null
-   const {data,error}=await supabase.from('cjs_social_content').insert({title:brief,content_type:generatedPack?'Content package':'Content brief',status:scheduledFor?'Scheduled':'Idea',channel:'All platforms',brief,scheduled_for:scheduledFor}).select().single()
+   const {data,error}=await supabase.from('cjs_social_content').insert({title:prompt.trim(),content_type:generatedPack?'Content package':'Content brief',status:scheduledFor?'Scheduled':'Idea',channel:'All platforms',brief,scheduled_for:scheduledFor}).select().single()
    if(error){setNotice('Could not save your brief: '+error.message);return}
    setDrafts([{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief,scheduledFor:data.scheduled_for},...drafts])
    setPrompt('');setGeneratedPack('');setScheduleAt('');setShowComposer(false);setTab('Content Library');setNotice('Your content package is saved securely in your cloud library.')
@@ -200,7 +200,7 @@ function makeContentPack(topic:string,format:string,platforms:string){
  '3. Use licensed footage, images and music; do not reuse other creators’ work without permission.',
  '4. Record narration in your own voice and review captions.',
  '5. Check platform rules and monetisation eligibility.'
- ].join('\\n')
+ ].join('\n')
 }
 function Stat({icon:Icon,label,value,trend,tone}:any){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{trend}</small></div>}
 function Feature({icon:Icon,title,text}:any){return <div className="feature"><div><Icon size={18}/></div><b>{title}</b><small>{text}</small></div>}
