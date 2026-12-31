@@ -27,6 +27,9 @@ export default function App(){
  const [authMessage,setAuthMessage]=useState('')
  const [authSending,setAuthSending]=useState(false)
  const [prompt,setPrompt]=useState('')
+ const [generatedPack,setGeneratedPack]=useState('')
+ const [contentFormat,setContentFormat]=useState('Short video')
+ const [targetPlatforms,setTargetPlatforms]=useState('YouTube, TikTok, Instagram, Facebook')
  const [scheduleAt,setScheduleAt]=useState('')
  const [showComposer,setShowComposer]=useState(false)
  const [notice,setNotice]=useState('')
@@ -68,12 +71,12 @@ export default function App(){
  }
  async function createDraft(){
    if(!prompt.trim()||!session?.user)return
-   const brief=prompt.trim()
+   const brief=generatedPack || prompt.trim()
    const scheduledFor=scheduleAt?new Date(scheduleAt).toISOString():null
-   const {data,error}=await supabase.from('cjs_social_content').insert({title:brief,content_type:'AI video brief',status:scheduledFor?'Scheduled':'Idea',channel:'All platforms',brief,scheduled_for:scheduledFor}).select().single()
+   const {data,error}=await supabase.from('cjs_social_content').insert({title:brief,content_type:generatedPack?'Content package':'Content brief',status:scheduledFor?'Scheduled':'Idea',channel:'All platforms',brief,scheduled_for:scheduledFor}).select().single()
    if(error){setNotice('Could not save your brief: '+error.message);return}
    setDrafts([{id:data.id,title:data.title,type:data.content_type,status:data.status,channel:data.channel,date:new Date(data.created_at).toLocaleDateString(),brief:data.brief,scheduledFor:data.scheduled_for},...drafts])
-   setPrompt('');setScheduleAt('');setShowComposer(false);setTab('Content Library');setNotice('Your brief is saved securely in your cloud library.')
+   setPrompt('');setGeneratedPack('');setScheduleAt('');setShowComposer(false);setTab('Content Library');setNotice('Your content package is saved securely in your cloud library.')
  }
  async function updateDraftStatus(draft:any,status:string){
    if(!draft.id)return
@@ -118,7 +121,7 @@ export default function App(){
       <section className="panel quick-panel"><div className="panel-head"><div><h3>Quick actions</h3><p>Make something happen.</p></div><div className="sparkle-mini"><Sparkles size={17}/></div></div><button className="quick-action" onClick={()=>setShowComposer(true)}><div className="quick-icon purple"><WandSparkles/></div><div><b>Start an AI video</b><small>Turn a topic into a video brief</small></div><span>→</span></button><button className="quick-action" onClick={()=>setTab('Calendar')}><div className="quick-icon blue"><CalendarDays/></div><div><b>Plan your week</b><small>Organise upcoming content</small></div><span>→</span></button><button className="quick-action" onClick={()=>setTab('Connections')}><div className="quick-icon green"><Link2/></div><div><b>Connect your socials</b><small>Authorise your channels</small></div><span>→</span></button><div className="daily-goal"><div className="goal-top"><b>Daily publishing goal</b><span>0 / 3</span></div><div className="progress"><i style={{width:'0%'}}/></div><small>Target: 3 videos per day · CjsNews Hub</small></div></section></div>
       <section className="platform-strip"><div><h3>Your social channels</h3><p>Connect once, manage from here.</p></div><div className="platform-logos">{platforms.map(p=><button key={p.name} className="platform-chip" onClick={()=>{setTab('Connections');connect(p.name)}}><p.icon size={17}/><span>{p.name}</span><i className={connected.includes(p.name)?'connected-dot':'pending-dot'}/></button>)}</div></section>
     </>}
-    {tab==='AI Studio'&&<section className="panel workspace-panel"><div className="section-icon"><WandSparkles/></div><h2>Your AI production studio</h2><p className="muted">Start with a topic. The production workflow will research, script, generate scenes, add narration and prepare platform versions once the AI video service is connected.</p><div className="composer-box"><label>What should we create today?</label><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="e.g. Create a 60-second news video about the latest African football headlines..." /><div className="schedule-field"><label htmlFor="studio-schedule">Schedule for (optional)</label><input id="studio-schedule" type="datetime-local" min={new Date().toISOString().slice(0,16)} value={scheduleAt} onChange={e=>setScheduleAt(e.target.value)}/></div><div className="composer-foot"><span><Sparkles size={14}/> English · Africa + international audience</span><button className="btn primary" onClick={createDraft} disabled={!prompt.trim()}><Plus size={16}/> Save video brief</button></div></div><div className="feature-row"><Feature icon={Search} title="Research & script" text="Topic discovery and structured scripts"/><Feature icon={Clapperboard} title="Video creation" text="Scenes, narration and subtitles"/><Feature icon={CloudDownload} title="Export & publish" text="Platform-ready video versions"/></div><div className="integration-note"><ShieldCheck size={18}/><span><b>Production connection required.</b> Your brief can be saved now. AI video generation and publishing will activate after the connected services and social account permissions are set up.</span></div></section>}
+    {tab==='AI Studio'&&<section className="panel workspace-panel"><div className="section-icon"><WandSparkles/></div><h2>Content production studio</h2><p className="muted">Build a complete first-draft content package from one topic. This starter builder works without a paid API; verify live facts and add your own voice before publishing.</p><div className="composer-box"><label>What topic should we create content about?</label><textarea value={prompt} onChange={e=>{setPrompt(e.target.value);setGeneratedPack('')}} placeholder="e.g. Explain why African football academies matter to the future of the game..." /><div className="studio-options"><div><label htmlFor="content-format">Content format</label><select id="content-format" value={contentFormat} onChange={e=>setContentFormat(e.target.value)}><option>Short video</option><option>Long video</option><option>Instagram/Facebook post</option><option>Carousel</option></select></div><div><label htmlFor="content-platforms">Prepare for</label><select id="content-platforms" value={targetPlatforms} onChange={e=>setTargetPlatforms(e.target.value)}><option>YouTube, TikTok, Instagram, Facebook</option><option>YouTube Shorts</option><option>TikTok</option><option>Instagram Reels</option><option>Facebook Reels</option><option>YouTube long-form</option></select></div></div><div className="composer-foot"><span><Sparkles size={14}/> English · Africa + international audience</span><button className="btn primary" onClick={()=>setGeneratedPack(makeContentPack(prompt,contentFormat,targetPlatforms))} disabled={!prompt.trim()}><WandSparkles size={16}/> Build content package</button></div></div>{generatedPack&&<div className="generated-pack"><div className="pack-head"><div><span className="eyebrow">YOUR FIRST-DRAFT CONTENT PACKAGE</span><h3>Ready to review and refine</h3></div><button className="btn secondary small-btn" onClick={()=>navigator.clipboard?.writeText(generatedPack).then(()=>setNotice('Content package copied.')).catch(()=>setNotice('Copy was unavailable in this browser.'))}>Copy package</button></div><pre>{generatedPack}</pre><div className="schedule-field"><label htmlFor="studio-schedule">Schedule reminder (optional)</label><input id="studio-schedule" type="datetime-local" min={new Date().toISOString().slice(0,16)} value={scheduleAt} onChange={e=>setScheduleAt(e.target.value)}/></div><div className="composer-foot"><span>Review facts, add footage and record narration in your own voice.</span><button className="btn primary" onClick={createDraft}><Plus size={16}/> Save package to library</button></div></div>}<div className="feature-row"><Feature icon={Search} title="Research checklist" text="Verify names, dates, statistics and sources"/><Feature icon={Clapperboard} title="Production plan" text="Scene-by-scene visual direction"/><Feature icon={CloudDownload} title="Publishing kit" text="Captions, titles and hashtags"/></div><div className="integration-note"><ShieldCheck size={18}/><span><b>Transparent free-first setup.</b> This built-in starter builder does not call a paid AI service and does not invent live news. Full AI writing, video generation and direct social publishing still require separately connected services and permissions.</span></div></section>}
     {tab==='Content Library'&&<section className="panel"><div className="library-toolbar"><div><h3>Content library</h3><p className="muted">Ideas, briefs and production assets.</p></div><button className="btn primary" onClick={()=>setShowComposer(true)}><Plus size={16}/> Add content</button></div><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search your content..."/></div><div className="draft-list library-list">{filtered.map((d,i)=><div className="draft-row" key={d.id||d.title}><div className={'draft-thumb t'+(i%3)}><Play size={17} fill="currentColor"/></div><div className="draft-info"><b>{d.title}</b><small>{d.type} <span>·</span> {d.channel}</small></div><span className={'status '+(d.status==='Ready for review'?'ready':d.status==='Draft'?'draft':'idea')}>{d.status}</span><div className="draft-actions"><button className="mini-action" disabled={busyId===d.id} title="Move to draft" onClick={()=>updateDraftStatus(d,'Draft')}><RotateCcw size={14}/></button><button className="mini-action approve" disabled={busyId===d.id} title="Mark ready for review" onClick={()=>updateDraftStatus(d,'Ready for review')}><Check size={14}/></button><button className="mini-action danger" disabled={busyId===d.id} title="Delete content" onClick={()=>deleteDraft(d)}><Trash2 size={14}/></button></div><span className="draft-date">{d.date}</span></div>)}</div>{filtered.length===0&&<div className="empty">No matching content yet. Add your first idea to get started.</div>}</section>}
     {tab==='Calendar'&&<section className="panel workspace-panel"><div className="section-icon"><CalendarDays/></div><h2>Your publishing calendar</h2><p className="muted">Plan upcoming content here. Saved times are planning reminders; automatic publishing activates after official channel connections are configured.</p><div className="calendar-list">{drafts.filter(d=>d.scheduledFor).sort((a,b)=>new Date(a.scheduledFor).getTime()-new Date(b.scheduledFor).getTime()).map(d=><div className="calendar-entry" key={d.id}><div className="calendar-entry-date"><b>{new Date(d.scheduledFor).toLocaleDateString(undefined,{day:'2-digit',month:'short'})}</b><small>{new Date(d.scheduledFor).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</small></div><div className="calendar-entry-info"><b>{d.title}</b><small>{d.channel} · {d.status}</small></div><span className="status draft">Scheduled</span></div>)}{drafts.filter(d=>d.scheduledFor).length===0&&<div className="empty">Nothing scheduled yet. Create a content brief and choose a publishing date to see it here.</div>}</div></section>}
     {tab==='Publishing'&&<section className="panel workspace-panel"><div className="section-icon"><Send/></div><h2>Publishing control room</h2><p className="muted">Automatic publishing is designed to run after each platform's official API access is authorised and tested.</p><div className="settings-row"><div><b>Automatic publishing</b><small>Allow approved content to publish on schedule.</small></div><button className={autoMode?'toggle on':'toggle'} onClick={()=>setAutoMode(!autoMode)}><i/></button></div><div className="settings-row"><div><b>Approval before publishing</b><small>Review each finished video before it goes live.</small></div><button className={approval?'toggle on':'toggle'} onClick={()=>setApproval(!approval)}><i/></button></div><div className="integration-note"><ShieldCheck size={18}/><span>Publishing is currently inactive. These are preference controls only; no posts will be published until account integrations are completed.</span></div></section>}
@@ -130,6 +133,74 @@ export default function App(){
   </main>
   {showComposer&&<div className="modal-backdrop" onClick={()=>setShowComposer(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><div className="eyebrow">NEW CONTENT</div><h2>Start with an idea</h2></div><button className="icon-btn" onClick={()=>setShowComposer(false)}>×</button></div><p className="muted">Write a topic or video idea. We'll save it as a production brief in your library.</p><textarea autoFocus value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="What do you want to create?"/><div className="schedule-field"><label htmlFor="modal-schedule">Schedule for (optional)</label><input id="modal-schedule" type="datetime-local" min={new Date().toISOString().slice(0,16)} value={scheduleAt} onChange={e=>setScheduleAt(e.target.value)}/></div><div className="modal-actions"><button className="btn secondary" onClick={()=>setShowComposer(false)}>Cancel</button><button className="btn primary" disabled={!prompt.trim()} onClick={createDraft}><Plus size={16}/> Save brief</button></div></div></div>}
  </div>
+}
+function makeContentPack(topic:string,format:string,platforms:string){
+ const clean=topic.trim().replace(/[.?!]+$/,'')
+ const short=format==='Short video'
+ const hook=short?'Wait — here is what you need to know about '+clean+'.':'Today, we are taking a closer look at '+clean+' and why it matters.'
+ const duration=short?'45–60 seconds':'6–8 minutes'
+ const scenes=short?[
+ '0–3s | Hook: presenter on camera; bold on-screen headline.',
+ '3–15s | Context: explain the background in plain language; show relevant, licensed visuals.',
+ '15–38s | Main points: give 2–3 clearly separated points; add captions and supporting footage.',
+ '38–52s | Why it matters: explain the impact for viewers in Africa and internationally.',
+ '52–60s | Close: summarise and invite viewers to comment and follow.'
+ ]:[
+ 'Opening | Start with the central question and promise a clear explanation.',
+ 'Background | Give verified context and define the key terms.',
+ 'Main section | Explain three key points with examples and supporting visuals.',
+ 'Impact | Explain what this means for people in Africa and globally.',
+ 'Conclusion | Summarise the evidence, acknowledge what remains uncertain and invite discussion.'
+ ]
+ return [
+ 'CONTENT TOPIC: '+clean,
+ 'FORMAT: '+format+' | TARGET LENGTH: '+duration,
+ 'PLATFORMS: '+platforms,
+ '',
+ 'TITLE OPTIONS',
+ '1. '+clean+': What You Should Know',
+ '2. The Bigger Story Behind '+clean,
+ '3. Why '+clean+' Matters Right Now',
+ '',
+ 'OPENING HOOK',
+ hook,
+ '',
+ 'VOICEOVER / PRESENTER SCRIPT',
+ 'INTRO: “'+hook+'”',
+ 'CONTEXT: “First, let us understand the background. Explain what happened or what this topic means, using verified information and simple language.”',
+ 'MAIN POINT 1: “The first important point is [insert verified fact and source]. Here is why it matters.”',
+ 'MAIN POINT 2: “Another key detail is [insert verified fact, example or expert view].”',
+ 'MAIN POINT 3: “Finally, consider the wider impact for audiences in Africa and around the world.”',
+ 'CLOSE: “That is the key takeaway. What is your view? Share your thoughts below, and follow for more clear updates.”',
+ '',
+ 'SCENE-BY-SCENE PRODUCTION PLAN',
+ ...scenes,
+ '',
+ 'ON-SCREEN TEXT',
+ '• '+clean,
+ '• The key facts',
+ '• Why it matters',
+ '• Join the conversation',
+ '',
+ 'CAPTION',
+ 'A clear look at '+clean+'. We break down the context, the key points and why this topic matters. What do you think? Join the conversation.',
+ '',
+ 'DESCRIPTION',
+ 'In this video, we explore '+clean+'. This is an original explainer draft. Check all current facts and add reliable source links before publishing.',
+ '',
+ 'HASHTAGS',
+ '#Africa #NewsExplained #TrendingTopics #Updates #CjsSocialManager',
+ '',
+ 'THUMBNAIL / COVER IDEA',
+ 'Use one strong, relevant licensed image; a short 3–5 word headline; high contrast; no misleading imagery.',
+ '',
+ 'FACT-CHECK BEFORE PUBLISHING',
+ '1. Confirm names, dates, numbers and claims against reliable current sources.',
+ '2. Add source links in the description where appropriate.',
+ '3. Use licensed footage, images and music; do not reuse other creators’ work without permission.',
+ '4. Record narration in your own voice and review captions.',
+ '5. Check platform rules and monetisation eligibility.'
+ ].join('\\n')
 }
 function Stat({icon:Icon,label,value,trend,tone}:any){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{trend}</small></div>}
 function Feature({icon:Icon,title,text}:any){return <div className="feature"><div><Icon size={18}/></div><b>{title}</b><small>{text}</small></div>}
