@@ -187,7 +187,7 @@ function makeKidsPack(topic:string){
  '',
  'FINAL QUALITY CHECK',
  'Check educational accuracy, pronunciation, spelling, flashing effects, sound levels, age suitability, privacy and all asset licences before upload.'
- ].join('\\n')
+ ].join('\n')
 }
 function makeContentPack(topic:string,format:string,platforms:string){
  const clean=topic.trim().replace(/[.?!]+$/,'')
