@@ -148,13 +148,29 @@ export default function App(){
 }
 function makeKidsPack(topic:string){
  const clean=topic.trim().replace(/[.?!]+$/,'')
- return [
- 'CJS KIDS STUDIO — ORIGINAL EPISODE PLAN',
- 'EPISODE: '+clean,
- 'AUDIENCE: Children aged 3–8 · English · gentle, encouraging delivery',
- 'FORMAT: Vertical YouTube Short · approximately 35–45 seconds',
- 'CHARACTER RULE: Use original friendly animal characters only. Do not imitate copyrighted cartoon franchises or use unlicensed character designs.',
+ const isAbc=clean.toLowerCase().includes('abc')
+ const lesson=isAbc?[
+ 'LEARNING GOAL',
+ 'Recognise the letters A–E, say each letter name, and connect it with a familiar animal.',
  '',
+ 'VOICEOVER SCRIPT',
+ 'HOST: “Hello, little learners! Welcome to ABC Animal Adventure. Can you say A, B, C, D, E with me?”',
+ 'HOST: “A is for Alligator. A says /a/. A… Alligator!”',
+ 'HOST: “B is for Bear. B says /b/. B… Bear!”',
+ 'HOST: “C is for Cat. C says /k/. C… Cat!”',
+ 'HOST: “D is for Dog. D says /d/. D… Dog!”',
+ 'HOST: “E is for Elephant. E says /e/. E… Elephant!”',
+ 'HOST: “Your turn! Which letter starts Elephant? That’s right — E! Fantastic learning. See you next time!”',
+ '',
+ 'VISUAL STORYBOARD',
+ '0–4s | Five friendly original animal friends wave beside the title ABC ANIMAL ADVENTURE.',
+ '4–10s | A large letter A appears; a smiling alligator pops in. Show “A a — Alligator” and say the short A sound.',
+ '10–16s | Letter B with a gentle bear; show “B b — Bear” and repeat the /b/ sound.',
+ '16–22s | Letter C with a playful cat; show “C c — Cat” and repeat the /k/ sound.',
+ '22–28s | Letter D with a friendly dog; show “D d — Dog” and repeat the /d/ sound.',
+ '28–34s | Letter E with a gentle elephant; show “E e — Elephant” and repeat the short E sound.',
+ '34–42s | Quick A–E recap, pause for the question, then celebrate and show the CJS Kids Studio end card.'
+ ]:[
  'LEARNING GOAL',
  'Teach one simple idea at a time. Repeat key words, leave a short pause for children to answer, and celebrate effort without pressure.',
  '',
@@ -171,10 +187,19 @@ function makeKidsPack(topic:string){
  '4–12s | Introduce the first learning example with a large clear label and matching illustration.',
  '12–22s | Show two more examples; animate gentle movement and highlight the key word.',
  '22–32s | Pause-and-repeat moment: ask a simple question and leave 2 seconds for an answer.',
- '32–42s | Celebrate the lesson; recap the key idea and show CJS Kids Studio branding.',
+ '32–42s | Celebrate the lesson; recap the key idea and show CJS Kids Studio branding.'
+ ]
+ return [
+ 'CJS KIDS STUDIO — ORIGINAL EPISODE PLAN',
+ 'EPISODE: '+clean,
+ 'AUDIENCE: Children aged 3–8 · English · gentle, encouraging delivery',
+ 'FORMAT: Vertical YouTube Short · approximately 35–45 seconds',
+ 'CHARACTER RULE: Use original friendly animal characters only. Do not imitate copyrighted cartoon franchises or use unlicensed character designs.',
+ '',
+ ...lesson,
  '',
  'ON-SCREEN TEXT',
- 'Use large high-contrast words, one concept per screen, accurate spelling and readable captions.',
+ isAbc?'A a — Alligator  |  B b — Bear  |  C c — Cat  |  D d — Dog  |  E e — Elephant':'Use large high-contrast words, one concept per screen, accurate spelling and readable captions.',
  '',
  'AUDIO',
  'Use a warm, calm narrator. Keep music soft beneath speech. Use only original audio or tracks/sounds whose licence allows this use. Never use a recognisable copyrighted song without permission.',
